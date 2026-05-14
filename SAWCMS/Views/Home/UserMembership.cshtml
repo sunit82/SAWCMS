@@ -1,0 +1,153 @@
+﻿@{
+    ViewBag.Title = "UserMembership";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="../../Content/jquery-ui/redmond/jquery-ui-1.8.14.custom.css" rel="stylesheet" type="text/css" />
+<link rel="stylesheet" href="../../Content/jquery-grid/ui.jqgrid.css" type="text/css" />
+<script src="../../Scripts/jquery-1.6.2.min.js" type="text/javascript"></script>
+<script src="../../Scripts/jquery-grid/grid.locale-en.js" type="text/javascript"></script>
+<script src="../../Scripts/jquery-grid/jquery.jqGrid.min.js" type="text/javascript"></script>
+<script src="../../Scripts/jquery-grid/grid.inlinedit.js" type="text/javascript"></script>
+
+
+<script type="text/javascript">
+// the url to
+    var jqDataUrl = "@Url.Action("LoadUserInfo", "Home")";
+    $(document).ready(function () {
+        var lastsel
+        // Set up the jquery grid
+        $("#jqTable").jqGrid({
+            // Ajax related configurations
+            url: jqDataUrl,
+            datatype: "json",
+            mtype: "POST",
+
+            // Specify the column names
+            colNames: ["UserName", "Email", "IsApproved","CreationDate","LastLoginDate","Edit User"],
+
+            // Configure the columns
+            colModel: [
+            { name: "UserName", index: "UserName", width: 200, align: "left", editable: false },
+            { name: "Email", index: "Email", width: 200, align: "left", editable: false },            
+            { name: "IsApproved", index: "IsApproved", width: 200, align: "left", editable: false},
+            { name: "CreationDate", index: "CreationDate", width: 200, align: "left", editable: false},
+            { name: "LastLoginDate", index: "LastLoginDate", width: 200, align: "left", editable: false},
+            //{name:"editcol",align:"center", sortable:false},
+            //{name:"delcol",align:"center", sortable:false},
+            {name:"Testcol",align:"center", sortable:false}              
+            ],
+
+            onSelectRow: function (id) {
+                if (id && id !== lastsel) {
+                    jQuery('#jqTable').restoreRow(lastsel);
+                    jQuery('#jqTable').editRow(id, true);
+                    lastsel = id;
+                }
+            },
+
+			gridComplete: function(){
+			var ids = jQuery("#jqTable").jqGrid('getDataIDs');
+			for(var i=0;i < ids.length;i++){
+				var cl = ids[i];
+				//alert(cl);			   
+				var ret = $("#jqTable").getRowData(cl);
+				var rt = "<input type='hidden' name='uname' value='" + ret.UserName + "'/><input type='button' name='editcol' value='Edit User' onclick='javascript: return editUserPost(\"" + ret.UserName + "\")' />";
+				//alert(rd);
+				//jQuery("#jqTable").jqGrid('setRowData',ids[i],{editcol:re});
+				//jQuery("#jqTable").jqGrid('setRowData',ids[i],{delcol:rd});
+				jQuery("#jqTable").jqGrid('setRowData',ids[i],{Testcol:rt});
+				}	
+			},
+
+            editurl: "/Home/EditContent",
+            deleteurl: "/Home/DeleteContent",
+            // Grid total width and height
+            width: 700,
+            height: 150,
+
+            // Paging
+            toppager: false,
+            pager: $("#jqTablePager"),
+            rowNum: 5,
+            rowList: [5, 10, 20],
+            viewrecords: true, // Specify if "total number of records" is displayed
+
+            // Default sorting
+            sortname: "UserName",
+            sortorder: "asc",
+
+            // Grid caption
+            caption: "SAWINFOTECH.com users"
+        }).navGrid("#jqTablePager",
+            { refresh: true, add: false, edit: false, del: false },
+            { savekey: [true, 13], reloadAfterSubmit: true, jqModal: false, closeOnEscape: true, closeAfterEdit: true,
+                afterSubmit: function (response, postdata) {
+
+                    if (response.responseText == "Success") {
+                        jQuery("#success").show();
+                        jQuery("#success").html("Employee successfully updated");
+                        jQuery("#success").fadeOut(6000);
+
+                        return [true, response.responseText]
+                    }
+                    else {
+                        return [false, response.responseText]
+                    }
+                }
+            },
+                {}, // settings for edit
+                {}, // settings for add
+                {}, // settings for delete
+                {sopt: ["cn"]} // Search options. Some options can be set on column level
+         );
+    });
+
+	function confirmSubmit()
+	{
+		var agree=confirm("Are you sure you wish to continue?");
+
+		if (agree) 
+		{                   
+			return true ;        
+		}
+		else                    
+		{            
+			window.event.returnValue = false;
+			return false ;
+		}
+
+	}
+
+	function editUserPost(uname) {
+		$.ajax({
+			type: "GET",
+			url: "/Home/EditUser",
+			data: { "uname": uname },
+			success: function (result) {
+				console.log("success");
+				$("#divEditUser").html(result);
+			},
+			error: function (xhr, status, error) {
+				console.log("error: " + error);
+			}
+		});
+		return false;
+	}
+</script>
+
+
+<h2>UserMembership</h2>
+
+
+<br /><br />
+
+<br /><br />
+
+<form>
+<table id="jqTable" class="scroll"></table>
+<div id="jqTablePager" ></div>
+<br />
+<div id='divEditUser'>  
+</div>
+</form>

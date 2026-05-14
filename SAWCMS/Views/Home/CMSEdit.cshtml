@@ -1,0 +1,58 @@
+﻿@{
+    ViewBag.Title = "CMSEdit";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@using SAWEnitites;
+@model ContentManager
+
+<h2>CMSEdit</h2>
+<br /><br />
+@using (Html.BeginForm("SaveContent", "Home"))
+{
+<table style="width:100%;" border="0">
+    <tr>
+        <td class="tdLable">   
+            @Html.HiddenFor(x => x.CMSId)                                      
+            <input type="submit" value="Save" />                
+        </td>
+        <td class="tdControl"></td>
+        <td class="tdLable">
+            <b>
+                @Html.ActionLink("Goto Listing", "CMSList")
+            </b>
+        </td>
+        <td class="tdControl"></td>
+        <td class="tdLable"></td>
+        <td class="tdControl"></td>
+    </tr>
+    <tr>
+        <td class="tdLable" style="width:16%;">Page Name:</td>
+        <td class="tdControl" style="width:16%;">@Html.TextBoxFor(x => x.PageName)</td>
+        <td class="tdLable" style="width:16%;">Is SubContent:</td>
+        <td class="tdControl" style="width:16%;">@Html.CheckBoxFor(x => x.IsSubContent)</td>         
+        <td class="tdLable" style="width:16%;">Role:</td>
+        <td class="tdControl" style="width:16%;">
+            @Html.DropDownListFor(m => m.Role,Model.lstRoles)
+        </td>
+    </tr>
+    <tr>
+        <td class="tdLable"></td>
+        <td></td>
+        <td class="tdLable"></td>
+        <td></td>
+        <td class="tdLable"></td>
+        <td></td>
+    </tr>
+    
+
+    <tr>
+        <td colspan="6">
+        Page Content:<br />
+        @Html.TextAreaFor(x => x.PageContent,20,80,"")<br />        
+        </td>
+         
+    </tr>
+</table>
+}
+
+

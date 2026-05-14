@@ -1,0 +1,88 @@
+﻿@using SAWCMS.Models;
+@model UserForEdit
+<script>
+//    $('#myLink').click(function () {
+//        $('#partial2Div').load(this.href, function () {
+//            $("#id-of-cancel-button").click(function () {
+//                $("#partial2Div").hide();
+//            });
+//        });
+//        return false;
+    //    });
+
+    $("#cancelEditUser").click(function () { $(this).closest("#divEditUser").hide(); }); 
+
+</script>
+
+@using (Html.BeginForm("UpdateUser", "Home",FormMethod.Post))
+{
+<div id="divEditUser">
+    <table border="0" width="95%" cellspacing="0">
+        <thead>
+            <tr style="background:#85B5D9; height:25px; color:White; font-weight:bold;">
+                <td width="70%">
+                    <b>Edit User Details</b>
+                </td>
+                <td width="30%">
+                    <b>Edit User Roles </b>
+                </td>
+            </tr>
+        </thead>
+        <tr>
+            <td>
+                <table border="0">
+                    <tr>
+                        <td width="50px" class="tdLable">
+                            UserName:
+                        </td>
+                        <td width="400px">
+                            @Model.User.UserName  
+                            <input name="uname" type="hidden" value="@Model.User.UserName" />                          
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdLable">
+                            Active:
+                        </td>
+                        <td>
+                            @Html.CheckBoxFor(x => x.User.IsApproved)
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdLable">
+                            Email:
+                        </td>
+                        <td>
+                            @Html.TextBoxFor(x => x.User.Email, new { style = "width: 300px;" })                            
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdLable">
+                            Comments:
+                        </td>
+                        <td>
+                            @Html.TextAreaFor(x => x.User.Comment, 5, 55, "")
+                        </td>
+                    </tr>
+                </table>
+            </td>
+            <td valign="top">
+                @foreach (MemberShipRole role in Model.Roles)
+                {
+                    @Html.CheckBox("chk_" + role.RoleName, role.UserInRole)                
+                    <b>@role.RoleName </b> <br />
+                }
+            </td>
+        </tr>
+        <tr style="background:#85B5D9; height:20px; color:White; font-weight:bold;">
+            <td >
+                <input type="submit" name="Update" value="Update" />
+                &nbsp;
+                <input type="button" id="cancelEditUser" name="Cancel" value="Cancel" /><br />
+            </td>
+            <td>&nbsp;
+            </td>
+        </tr>
+    </table>
+</div>
+}

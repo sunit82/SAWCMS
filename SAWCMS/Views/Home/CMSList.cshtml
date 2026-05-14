@@ -1,0 +1,158 @@
+﻿@{
+    ViewBag.Title = "CMSList";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link href="../../Content/jquery-ui/redmond/jquery-ui-1.8.14.custom.css" rel="stylesheet" type="text/css" />
+<link rel="stylesheet" href="../../Content/jquery-grid/ui.jqgrid.css" type="text/css" />
+<script src="../../Scripts/jquery-1.6.2.min.js" type="text/javascript"></script>
+<script src="../../Scripts/jquery-grid/grid.locale-en.js" type="text/javascript"></script>
+<script src="../../Scripts/jquery-grid/jquery.jqGrid.min.js" type="text/javascript"></script>
+<script src="../../Scripts/jquery-grid/grid.inlinedit.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+// the url to
+    var jqDataUrl = "@Url.Action("LoadData", "Home")";
+    $(document).ready(function () {
+        var lastsel
+        // Set up the jquery grid
+        $("#jqTable").jqGrid({
+            // Ajax related configurations
+            url: jqDataUrl,
+            datatype: "json",
+            mtype: "POST",
+
+            // Specify the column names
+            colNames: ["CMSId", "PageName", "ModifiedOn","Edit","Delete"],
+
+            // Configure the columns
+            colModel: [
+            { name: "CMSId", index: "CMSId", width: 200, align: "left", editable: false },
+            { name: "PageName", index: "PageName", width: 200, align: "left", editable: false },
+            { name: "ModifiedOn", index: "ModifiedOn", width: 200, align: "left", editable: false},
+            {name:"editcol",align:"center", sortable:false},
+            {name:"delcol",align:"center", sortable:false}
+            ],
+
+            onSelectRow: function (id) {
+                if (id && id !== lastsel) {
+                    jQuery('#jqTable').restoreRow(lastsel);
+                    jQuery('#jqTable').editRow(id, true);
+                    lastsel = id;
+                }
+            },
+
+            gridComplete: function(){
+		    var ids = jQuery("#jqTable").jqGrid('getDataIDs');
+		    for(var i=0;i < ids.length;i++){
+			    var cl = ids[i];
+                //alert(cl);
+                var ret = $("#jqTable").getRowData(cl);
+                var re = "<input type='hidden' name='cmsid' value='" + ret.CMSId + "'/><input type='button' name='editcol' value='Edit' onclick='javascript: return editContentPost(" + ret.CMSId + ")' />";
+                //var re = "<form method='POST' action='@Url.Action("EditContent", "Home")'><input type='hidden' name='cmsid' value='" + ret.CMSId + "'/><input type='submit' name='editcol' value='Edit' /></form>";
+                var rd = "<form method='POST' action='@Url.Action("DeleteContent", "Home")'><input type='hidden' name='cmsid' value='" + ret.CMSId + "'/><input type='submit' name='delcol' value='Delete' onclick='javascript:return confirmSubmit();' /></form>";
+                //alert(rd);
+			    jQuery("#jqTable").jqGrid('setRowData',ids[i],{editcol:re});
+                jQuery("#jqTable").jqGrid('setRowData',ids[i],{delcol:rd});
+		        }
+	        },
+
+            editurl: "/Home/EditContent",
+            deleteurl: "/Home/DeleteContent",
+            // Grid total width and height
+            width: 700,
+            height: 150,
+
+            // Paging
+            toppager: false,
+            pager: $("#jqTablePager"),
+            rowNum: 5,
+            rowList: [5, 10, 20],
+            viewrecords: true, // Specify if "total number of records" is displayed
+
+            // Default sorting
+            sortname: "CMSId",
+            sortorder: "asc",
+
+            // Grid caption
+            caption: "A Basic jqGrid - Read Only"
+        }).navGrid("#jqTablePager",
+            { refresh: true, add: false, edit: false, del: false },
+            { savekey: [true, 13], reloadAfterSubmit: true, jqModal: false, closeOnEscape: true, closeAfterEdit: true,
+                afterSubmit: function (response, postdata) {
+
+                    if (response.responseText == "Success") {
+                        jQuery("#success").show();
+                        jQuery("#success").html("Employee successfully updated");
+                        jQuery("#success").fadeOut(6000);
+
+                        return [true, response.responseText]
+                    }
+                    else {
+                        return [false, response.responseText]
+                    }
+                }
+            },
+                {}, // settings for edit
+                {}, // settings for add
+                {}, // settings for delete
+                {sopt: ["cn"]} // Search options. Some options can be set on column level
+         );
+    });
+
+    function confirmSubmit()
+    {
+        var agree=confirm("Are you sure you wish to continue?");
+
+        if (agree)
+        {
+	        return true ;
+        }
+        else
+        {
+            window.event.returnValue = false;
+	        return false ;
+        }
+
+    }
+
+    function editContentPost(cmsid) {
+        $.ajax({
+            type: "POST",
+            url: "/Home/EditContent?cmsid=" + cmsid,
+            data: { "cmsid": cmsid },
+            success: function (result) {
+                console.log("success");
+                window.location = "/Home/CMSEdit"
+            },
+            dataType: "text"
+        });
+        return true;
+    }
+</script>
+
+
+<h2>CMSList</h2>
+<br />
+<br />
+
+<table width="100%">
+    <tr>
+        <td>
+            @using (Html.BeginForm("AddContent", "Home")) {                
+                <input type="submit" value="Add New" />   
+            }
+        </td>
+        <td>
+            
+        </td>
+        <td>
+            
+        </td>
+    </tr>
+</table>
+
+<br /><br />
+<form>
+<table id="jqTable" class="scroll"></table>
+<div id="jqTablePager" />
+</form>

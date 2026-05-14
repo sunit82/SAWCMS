@@ -1,0 +1,65 @@
+﻿@using SAWEnitites;
+@model List<ContentManager>
+
+@{
+    ViewBag.Title = "Default";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Default</h2>
+
+<br />
+<table width="100%">
+    <tr>
+        <td>            
+            @using (Html.BeginForm("AddContent", "Home")) {                
+                <input type="submit" value="Add New" />   
+            }
+        </td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td>
+            @Html.ActionLink("Logout", "Logout")
+            
+
+        </td>
+    </tr>
+</table>
+<br />
+
+
+<table border="1" width="50%" cellpadding="0" cellspacing="0">   
+    <thead>
+        <tr>
+            <th>Page Name</th>
+            <th>Modified On</th>
+            <th>Edit</th>
+            <th>Delete</th>
+        </tr>
+    </thead>
+    @foreach (ContentManager objPg in Model)  
+    {    
+    <tr >       
+        <td>
+            @objPg.PageName
+        </td>       
+        <td>
+            @objPg.ModifiedOn
+        </td>   
+        <td style="text-align:center;">
+            @using (Html.BeginForm("EditContent", "Home")) {
+                @Html.Hidden("cmsid", @objPg.CMSId)
+                <input type="submit" value="Edit" />   
+            }
+        </td> 
+        <td style="text-align:center;">
+            @using (Html.BeginForm("DeleteContent", "Home")) {
+                @Html.Hidden("cmsid", @objPg.CMSId)
+                <input type="submit" value="Delete" />   
+            }
+        </td>
+    </tr>  
+    }  
+</table> 
